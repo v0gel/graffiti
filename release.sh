@@ -6,7 +6,10 @@ NOTES="$(printf "%b" "${1:-}")"
 B="$HOME/Library/Caches/graffiti-build"
 ./build.sh
 V=$(defaults read "$PWD/dist/Graffiti.app/Contents/Info.plist" CFBundleShortVersionString)
-codesign -dvv dist/Graffiti.app 2>&1 | grep -q 'Authority=Graffiti Local Signing\|Authority=Developer ID Application: Michael Vogel' || { echo "refusing: app is not signed with my certificate"; exit 1; }
+case "$(codesign -dvv dist/Graffiti.app 2>&1)" in
+  *"Authority=Graffiti Local Signing"*|*"Authority=Developer ID Application: Michael Vogel"*) ;;
+  *) echo "refusing: app is not signed with my certificate"; exit 1 ;;
+esac
 SITE="$B/site"; mkdir -p "$SITE"
 ZIP="Graffiti-$V.zip"
 ditto -c -k --keepParent dist/Graffiti.app "$SITE/$ZIP"

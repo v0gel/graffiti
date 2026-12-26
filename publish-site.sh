@@ -18,4 +18,5 @@ binding = "STATS"
 database_name = "graffiti-stats"
 database_id = "5b3ef42d-9a29-48f9-b62d-3d0113602445"
 TOML
-cd "$B" && wrangler pages deploy site --project-name graffiti-updates --branch main --commit-dirty=true
+# Uses the wrangler login, not the API token in the shell (that one is scoped for other projects).
+cd "$B" && env -u CLOUDFLARE_API_TOKEN wrangler pages deploy site --project-name graffiti-updates --branch main --commit-dirty=true
