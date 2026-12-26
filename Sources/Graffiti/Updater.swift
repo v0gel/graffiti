@@ -120,7 +120,7 @@ final class Updater {
     static func relaunch() {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 1; open \"\(Bundle.main.bundleURL.path)\""]
+        p.arguments = ["-c", "sleep 1; exec /usr/bin/open \"$1\"", "sh", Bundle.main.bundleURL.path]
         try? p.run()
         beforeRestart?()
         NSApp.terminate(nil)
