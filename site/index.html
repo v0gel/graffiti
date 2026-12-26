@@ -351,7 +351,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   const box = document.getElementById('count'), num = document.getElementById('dl'), word = document.getElementById('dlword');
   let n = null;
   const show = () => { num.textContent = n.toLocaleString(); word.textContent = n === 1 ? 'download' : 'downloads'; box.hidden = false; };
-  fetch('/latest.json').then(r => r.json()).then(d => {
+  fetch('/updates.json').then(r => r.json()).then(d => {
     if (!/^[0-9.]+$/.test(d.version)) return;
     const a = document.getElementById('download');
     a.href = 'Graffiti-' + d.version + '.dmg';

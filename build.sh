@@ -3,7 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 B="$HOME/Library/Caches/graffiti-build"
-VERSION="${VERSION:-0.2.7}"
+VERSION="${VERSION:-0.2.8}"
+# SIGNING=local signs with my local certificate; SIGNING=apple with my Developer ID (hardened runtime, timestamp).
+SIGNING="${SIGNING:-local}"
 swift build -c release --scratch-path "$B" --triple arm64-apple-macosx13.0
 swift build -c release --scratch-path "$B" --triple x86_64-apple-macosx13.0
 mkdir -p "$B/universal"
@@ -30,7 +32,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHumanReadableCopyright</key><string>Scott Vogel</string>
 </dict></plist>
 PLIST
-if security find-identity -p codesigning 2>/dev/null | grep -q "Graffiti Local Signing"; then
+if [ "$SIGNING" = apple ]; then
+  codesign --force --options runtime --timestamp --sign "Developer ID Application: Michael Vogel (3RATSN8PK8)" "$APP"
+elif security find-identity -p codesigning 2>/dev/null | grep -q "Graffiti Local Signing"; then
   codesign --force --sign "Graffiti Local Signing" "$APP"
 else
   echo "note: no Graffiti Local Signing certificate here, signing ad-hoc"; codesign --force --sign - "$APP"

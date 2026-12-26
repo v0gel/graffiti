@@ -2,6 +2,12 @@
 
 Newest first. Versions before 0.1.3 weren't released.
 
+## 0.2.8 (2026-12-26)
+- Gets ready for updates signed with my Apple Developer ID, so the next version installs without
+  the first-open warning. If an update ever changes Graffiti's signature, it walks you through
+  allowing pasting again.
+- The wall's header is back to the hand-drawn wordmark with its letter gaps.
+
 ## 0.2.7 (2026-10-09)
 - Allow Pasting stays in the menu now, with a check mark once pasting is allowed. Click it to
   jump to the Accessibility settings.

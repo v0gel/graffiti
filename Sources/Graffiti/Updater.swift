@@ -1,12 +1,18 @@
 // Updates. Checks once a day, and only installs something signed with my update key and my certificate.
+// The feed moved from latest.json to updates.json in 0.2.8. latest.json stays at 0.2.8 for ever, so a copy
+// older than that steps up to 0.2.8 first, then on to the newest.
 
 import AppKit
 import CryptoKit
 
 final class Updater {
     static let feed = URL(string: UserDefaults.standard.string(forKey: "updateFeed")
-                          ?? "https://graffiti-updates.pages.dev/latest.json")!
+                          ?? "https://graffiti-updates.pages.dev/updates.json")!
     private static let publicKey = "IUJTGuWpOcVZQGkOX+dP60BEM2a1cxpx2o/2uxdez+s="
+    // A new app must be signed by me: with the certificate this copy carries, or with my Apple Developer ID.
+    private static let appleRequirement = "identifier \"com.superboss.graffiti\" and anchor apple generic"
+        + " and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13]"
+        + " and certificate leaf[subject.OU] = \"3RATSN8PK8\""
 
     struct Release: Decodable { let version: String; let url: String; let sha256: String; let signature: String; let notes: String? }
 
@@ -97,13 +103,15 @@ final class Updater {
         try run("/usr/bin/ditto", ["-x", "-k", zipURL.path, work.path])
         let newApp = work.appendingPathComponent("Graffiti.app")
         let mine = Bundle.main.bundleURL
-        let req = try run("/usr/bin/codesign", ["-d", "-r-", mine.path])
-        guard let line = req.split(separator: "\n").first(where: { $0.hasPrefix("designated => ") }) else {
-            throw Fail(errorDescription: "Could not read this app's signing requirement.")
+        var requirements = [appleRequirement]
+        if let req = try? run("/usr/bin/codesign", ["-d", "-r-", mine.path]),
+           let line = req.split(separator: "\n").first(where: { $0.hasPrefix("designated => ") }) {
+            requirements.insert(String(line.dropFirst("designated => ".count)), at: 0)
         }
-        let designated = String(line.dropFirst("designated => ".count))
-        do { try run("/usr/bin/codesign", ["--verify", "--deep", "-R=\(designated)", newApp.path]) }
-        catch { throw Fail(errorDescription: "The new app is not signed with your Graffiti certificate.") }
+        let signedByMe = requirements.contains { r in
+            (try? run("/usr/bin/codesign", ["--verify", "--deep", "-R=\(r)", newApp.path])) != nil
+        }
+        guard signedByMe else { throw Fail(errorDescription: "The new app is not signed by Graffiti's developer.") }
         _ = try FileManager.default.replaceItemAt(mine, withItemAt: newApp)
         let relaunch = Process()
         relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")

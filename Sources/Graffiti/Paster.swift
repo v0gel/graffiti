@@ -49,6 +49,44 @@ enum Paster {
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
+    static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+
+    // Remembers that pasting was allowed, so a later version can tell "lost it" from "never had it". A new
+    // signature makes macOS treat Graffiti as a new app and forget the permission.
+    static func remember() {
+        guard trusted else { return }
+        UserDefaults.standard.set(true, forKey: "pastingAllowed")
+        UserDefaults.standard.set(false, forKey: "pastingLost")
+    }
+
+    // After an update that changed the signature, walks you through allowing pasting again.
+    static func checkAfterUpdate() {
+        let d = UserDefaults.standard
+        let last = d.string(forKey: "lastRunVersion")
+        d.set(Updater.current, forKey: "lastRunVersion")
+        if trusted { remember(); return }
+        let updated = last != nil && last != Updater.current
+        guard d.bool(forKey: "pastingAllowed"), updated || d.bool(forKey: "pastingLost") else { return }
+        d.set(true, forKey: "pastingLost")
+        let choice = Dialog.show("Allow pasting again",
+            "This update changed Graffiti's signature, and your Mac treats a new signature as a new app, so pasting needs allowing again.\n\nIn Accessibility, switch Graffiti off and back on. If it isn't in the list, click + and add it from Applications.",
+            buttons: ["Open Accessibility Settings", "Later"])
+        guard choice == 0 else { return }
+        NSWorkspace.shared.open(settingsURL)
+        watch()
+    }
+
+    private static var watcher: Timer?
+    private static var watchedSince = Date()
+    static func watch() {
+        watcher?.invalidate(); watchedSince = Date()
+        watcher = Timer(timeInterval: 1, repeats: true) { t in
+            if trusted { remember(); t.invalidate(); watcher = nil }
+            else if Date().timeIntervalSince(watchedSince) > 600 { t.invalidate(); watcher = nil }
+        }
+        RunLoop.main.add(watcher!, forMode: .common)
+    }
+
     static func confirmSecret(into app: NSRunningApplication?) -> Bool {
         guard let id = app?.bundleIdentifier, agentApps.contains(id) else { return true }
         let ok = Dialog.show("Paste a secret into \(app?.localizedName ?? "this app")?", "This looks like a password or key, and \(app?.localizedName ?? "this app") is an app where AI agents read what you paste.", buttons: ["Paste Anyway", "Don't Paste"]) == 0

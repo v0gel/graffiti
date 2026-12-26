@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.target?.activate()
         }
         firstRun()
+        Paster.checkAfterUpdate()
     }
 
     func hidePopup(_ why: String = "") {
@@ -138,6 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         target = NSWorkspace.shared.frontmostApplication
+        Paster.remember()
         menu.removeAllItems()
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let header = NSMenuItem(title: "Graffiti \(v)  ·  ⌃⌘V", action: nil, keyEquivalent: "")
@@ -229,8 +231,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         d.set(!d.bool(forKey: "moveToTopOnPaste"), forKey: "moveToTopOnPaste")
     }
     @objc func askAX() {
-        if Paster.trusted {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+        if Paster.trusted || UserDefaults.standard.bool(forKey: "pastingLost") {
+            NSWorkspace.shared.open(Paster.settingsURL)
+            Paster.watch()
         } else {
             Paster.askForAccessibility()
         }
