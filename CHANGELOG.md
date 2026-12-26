@@ -2,6 +2,12 @@
 
 Newest first. Versions before 0.1.3 weren't released.
 
+## 0.2.11 (2026-12-26)
+- Fixed the "Paste a secret" prompt freezing with both buttons dead when you clicked a clip.
+  The same fix covers naming a held clip.
+- The wall waits while a Graffiti dialog is open, instead of opening on top of it.
+- Restart Graffiti in the menu. It keeps your wall, like an update does.
+
 ## 0.2.10 (2026-12-26)
 - The "allow pasting again" dialog spells out what actually works, step by step: remove Graffiti
   from the Accessibility list and add it back. Switching it off and on doesn't take.

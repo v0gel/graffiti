@@ -51,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func togglePopup() {
         if panel.isVisible { panel.onCancel?(); return }
+        if NSApp.modalWindow != nil { return }  // a dialog is up; the wall waits
         target = NSWorkspace.shared.frontmostApplication
         panel.selected = 0
         panel.count = store.clips.count
@@ -78,8 +79,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         KeyTap.handler = { [weak self] code, shift in
-            guard let self, self.panel.isVisible, !self.panel.isKeyWindow else { return false }
-            return self.panel.handle(keyCode: code, shift: shift)
+            guard let self, self.panel.isVisible, !self.panel.isKeyWindow, self.panel.wants(keyCode: code) else { return false }
+            // Swallow the key now, act once the tap callback has returned. A dialog (the secret prompt)
+            // run inside the event tap froze with its buttons dead.
+            DispatchQueue.main.async { [weak self] in _ = self?.panel.handle(keyCode: code, shift: shift) }
+            return true
         }
         keyTap.start()
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -87,35 +91,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    func pick(_ i: Int, clean: Bool) {
+    // Closes the wall now and does the rest on the next turn of the run loop. A dialog (the secret
+    // prompt, the hold name) opened inside the click or key that picked the clip ran its modal loop in
+    // the middle of that event, and its own buttons never got a click.
+    func afterWall(_ work: @escaping () -> Void) {
         hidePopup()
-        guard i < store.clips.count else { target?.activate(); return }
-        paste(store.clips[i], clean: clean)
+        DispatchQueue.main.async(execute: work)
+    }
+
+    func pick(_ i: Int, clean: Bool) {
+        afterWall { [self] in
+            guard i < store.clips.count else { target?.activate(); return }
+            paste(store.clips[i], clean: clean)
+        }
     }
 
     func pickHeld(clean: Bool) {
-        hidePopup()
-        guard let clip = store.held else { target?.activate(); return }
-        paste(clip, clean: clean)
+        afterWall { [self] in
+            guard let clip = store.held else { target?.activate(); return }
+            paste(clip, clean: clean)
+        }
     }
 
     func holdClip(_ i: Int) {
         guard i < store.clips.count else { return }
         let clip = store.clips[i]
-        hidePopup()
-        let replacing = store.held == nil ? "" : " It replaces the clip you are holding now."
-        if let name = Dialog.prompt("Hold this clip", "Give it a name so you can find it. It stays on top of the wall and doesn't count toward the ten." + replacing) {
-            store.hold(clip, name: name)
+        afterWall { [self] in
+            let replacing = store.held == nil ? "" : " It replaces the clip you are holding now."
+            if let name = Dialog.prompt("Hold this clip", "Give it a name so you can find it. It stays on top of the wall and doesn't count toward the ten." + replacing) {
+                store.hold(clip, name: name)
+            }
+            target?.activate()
         }
-        target?.activate()
     }
 
     func renameHeld() {
-        hidePopup()
-        if let name = Dialog.prompt("Rename the held clip", "A short name you'll recognise.", initial: store.heldName) {
-            store.rename(name)
+        afterWall { [self] in
+            if let name = Dialog.prompt("Rename the held clip", "A short name you'll recognise.", initial: store.heldName) {
+                store.rename(name)
+            }
+            target?.activate()
         }
-        target?.activate()
     }
 
     func paste(_ clip: Clip, clean: Bool) {
@@ -197,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ax.state = Paster.trusted ? .on : .off; ax.target = self
         menu.addItem(ax)
         menu.addItem(withTitle: "Check for Updates…", action: #selector(checkUpdates), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Restart Graffiti", action: #selector(restart), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Quit Graffiti", action: #selector(NSApp.terminate(_:)), keyEquivalent: "q")
     }
 
@@ -225,6 +242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else { AgentBridge.stop() }
     }
     @objc func checkUpdates() { updater.check(userInitiated: true) }
+    @objc func restart() { Updater.relaunch() }  // keeps the wall, like an update does
     @objc func installUpdate() { if let r = updater.available { updater.offer(r) } }
     @objc func toggleMove() {
         let d = UserDefaults.standard

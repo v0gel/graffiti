@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 B="$HOME/Library/Caches/graffiti-build"
-VERSION="${VERSION:-0.2.10}"
+VERSION="${VERSION:-0.2.11}"
 # SIGNING=apple signs with my Developer ID (hardened runtime, timestamp); SIGNING=local with my old local certificate.
 # NOTARIZE=1 also sends the app and the dmg to Apple and staples the tickets (release.sh sets it).
 SIGNING="${SIGNING:-apple}"

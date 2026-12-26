@@ -113,10 +113,15 @@ final class Updater {
         }
         guard signedByMe else { throw Fail(errorDescription: "The new app is not signed by Graffiti's developer.") }
         _ = try FileManager.default.replaceItemAt(mine, withItemAt: newApp)
-        let relaunch = Process()
-        relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")
-        relaunch.arguments = ["-c", "sleep 1; open \"\(mine.path)\""]
-        try relaunch.run()
+        relaunch()
+    }
+
+    // Quits and opens again, saving the wall first so it comes back.
+    static func relaunch() {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "sleep 1; open \"\(Bundle.main.bundleURL.path)\""]
+        try? p.run()
         beforeRestart?()
         NSApp.terminate(nil)
     }

@@ -27,6 +27,8 @@ final class PopupPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 
     private static let digits: [UInt16: Int] = [18: 0, 19: 1, 20: 2, 21: 3, 23: 4, 22: 5, 26: 6, 28: 7, 25: 8, 29: 9]
+    private static let others: Set<UInt16> = [53, 4, 125, 126, 36, 76]
+    func wants(keyCode: UInt16) -> Bool { Self.digits[keyCode] != nil || Self.others.contains(keyCode) }
     func handle(keyCode: UInt16, shift: Bool) -> Bool {
         if let i = Self.digits[keyCode] { if i < count { onPick?(i, shift) }; return true }
         switch keyCode {
