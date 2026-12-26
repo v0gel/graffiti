@@ -1,0 +1,7 @@
+{
+  "version": "0.2.8",
+  "url": "https://graffiti-updates.pages.dev/Graffiti-0.2.8.zip",
+  "sha256": "1331dd5cdfef27af9d4e9ff887c98d78789c6bb2550b7bab554ba636873fd4f5",
+  "signature": "hrXhMn3fEPw76zoOWcokLS9XaPoslX8fzAfiFPFRj8CEHwscbcVBI3Rr4a5WZ3Vjv4yrYj9kTtxYqkGtsWttCQ==",
+  "notes": "New:\n\u2022 Ready for updates signed with my Apple Developer ID. The next version installs without the first-open warning.\n\u2022 If an update ever changes Graffiti's signature, Graffiti walks you through allowing pasting again.\n\u2022 The wall header is back to the hand-drawn wordmark."
+}

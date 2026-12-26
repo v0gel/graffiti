@@ -6,6 +6,8 @@ B="$HOME/Library/Caches/graffiti-build"; SITE="$B/site"; mkdir -p "$SITE"
 rsync -a --exclude='.*' site/ "$SITE/"
 rsync -a --delete --exclude='.*' functions/ "$B/functions/"
 [ -f "$SITE/Graffiti.dmg" ] || cp dist/Graffiti.dmg "$SITE/Graffiti.dmg"
+# 0.2.8 is the bridge every older copy updates through, so its zip stays on the site for ever.
+[ -f "$SITE/Graffiti-0.2.8.zip" ] || cp developer_only/Graffiti-0.2.8.zip "$SITE/" || { echo "refusing: Graffiti-0.2.8.zip is missing"; exit 1; }
 printf '/latest.json\n  Cache-Control: no-cache\n/updates.json\n  Cache-Control: no-cache\n' > "$SITE/_headers"
 printf '{ "version": 1, "include": ["/api/*"], "exclude": [] }\n' > "$SITE/_routes.json"
 cat > "$B/wrangler.toml" <<TOML

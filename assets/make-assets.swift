@@ -73,7 +73,7 @@ for s in [16, 32, 128, 256, 512] {
 save(appIcon(512), "site/icon.png")
 
 func background(_ out: String, scale: CGFloat) {
-    let w: CGFloat = 640, h0: CGFloat = 560
+    let w: CGFloat = 640, h0: CGFloat = 450
     let W = Int(w * scale), H = Int(h0 * scale)
     let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0,
                         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -114,8 +114,7 @@ func background(_ out: String, scale: CGFloat) {
         text.draw(in: NSRect(x: x + 32, y: h0 - top - 60, width: width - 32, height: 60))
     }
     step(1, "Drag Graffiti to Applications", "", x: 220, top: 262, width: 300)
-    step(2, "Open Graffiti from Applications", "If your Mac blocks it, click Done.", x: 48, top: 330, width: 330)
-    step(3, "Double-click Allow Graffiti", "Scroll down, click Open Anyway, then Open.", x: 48, top: 400, width: 330)
+    step(2, "Open Graffiti from Applications", "Click Open when your Mac asks, then Allow Pasting.", x: 48, top: 340, width: 400)
     NSGraphicsContext.restoreGraphicsState()
     try! NSBitmapImageRep(cgImage: ctx.makeImage()!).representation(using: .png, properties: [:])!
         .write(to: URL(fileURLWithPath: out))

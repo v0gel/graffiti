@@ -66,14 +66,16 @@ macOS 13 or later and the Xcode command line tools.
 ```
 ./build.sh                       app and dmg in dist/, for Apple silicon and Intel
 swift assets/make-assets.swift   redraw icons and installer art from assets/art/
-./release.sh "what changed"      build, sign and publish an update (bump VERSION in build.sh first)
+./release.sh "what changed"      build, notarize and publish an update (bump VERSION in build.sh first)
 ./publish-site.sh                publish the download page
 ./stats.sh                       download and install counts
 ```
 
-Updates are signed with my certificate and my update key, and Graffiti checks both before it
-installs anything. If you build your own, you'll need your own of each. Put your public key in
-`Updater.swift` and point the feed at your own site.
+Releases are signed with my Apple Developer ID and notarized, and updates are signed with my
+update key as well. Graffiti checks both before it installs anything. If you build your own,
+you'll need your own of each: put your team ID and public key in `Updater.swift` and point the
+feed at your own site. `SIGNING=local ./build.sh` signs with any certificate named Graffiti Local
+Signing in your Keychain, for building without an Apple account.
 
 What changed in each version is in `CHANGELOG.md`.
 

@@ -2,6 +2,12 @@
 
 Newest first. Versions before 0.1.3 weren't released.
 
+## 0.2.9 (2026-12-26)
+- Signed with my Apple Developer ID and notarized, so your Mac opens it without the warning and
+  the installer is back to two steps.
+- Because the signature changed, your Mac forgets that pasting was allowed. Graffiti notices and
+  walks you to the setting once.
+
 ## 0.2.8 (2026-12-26)
 - Gets ready for updates signed with my Apple Developer ID, so the next version installs without
   the first-open warning. If an update ever changes Graffiti's signature, it walks you through
