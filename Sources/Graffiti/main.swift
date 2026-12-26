@@ -231,9 +231,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         d.set(!d.bool(forKey: "moveToTopOnPaste"), forKey: "moveToTopOnPaste")
     }
     @objc func askAX() {
-        if Paster.trusted || UserDefaults.standard.bool(forKey: "pastingLost") {
+        if Paster.trusted {
             NSWorkspace.shared.open(Paster.settingsURL)
-            Paster.watch()
+        } else if UserDefaults.standard.bool(forKey: "pastingLost") {
+            Paster.showReallow()
         } else {
             Paster.askForAccessibility()
         }

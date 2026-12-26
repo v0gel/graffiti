@@ -3,8 +3,8 @@
 Newest first. Versions before 0.1.3 weren't released.
 
 ## 0.2.10 (2026-12-26)
-- The "allow pasting again" dialog now says what actually works: remove Graffiti from the
-  Accessibility list and add it back. Switching it off and on doesn't take.
+- The "allow pasting again" dialog spells out what actually works, step by step: remove Graffiti
+  from the Accessibility list and add it back. Switching it off and on doesn't take.
 
 ## 0.2.9 (2026-12-26)
 - Signed with my Apple Developer ID and notarized, so your Mac opens it without the warning and

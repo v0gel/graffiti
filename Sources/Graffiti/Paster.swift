@@ -68,8 +68,17 @@ enum Paster {
         let updated = last != nil && last != Updater.current
         guard d.bool(forKey: "pastingAllowed"), updated || d.bool(forKey: "pastingLost") else { return }
         d.set(true, forKey: "pastingLost")
+        showReallow()
+    }
+
+    // The steps, spelled out. Switching Graffiti off and on in the list isn't enough after a signature change.
+    static func showReallow() {
         let choice = Dialog.show("Allow pasting again",
-            "This update changed Graffiti's signature, and your Mac treats a new signature as a new app, so pasting needs allowing again.\n\nIn the Accessibility list, select Graffiti and press − to remove it. Then press + and add it again from Applications. Switching it off and on isn't enough.",
+            "This update changed Graffiti's signature, and your Mac treats a new signature as a new app, so pasting needs allowing again. Switching it off and on isn't enough.\n\n"
+            + "1. Click Open Accessibility Settings below.\n"
+            + "2. In the list, click Graffiti.app, then press − under the list to remove it.\n"
+            + "3. Press +. Your Applications folder opens. Pick Graffiti and click Open.\n"
+            + "4. Graffiti.app is back in the list with its switch on. That's it.",
             buttons: ["Open Accessibility Settings", "Later"])
         guard choice == 0 else { return }
         NSWorkspace.shared.open(settingsURL)
