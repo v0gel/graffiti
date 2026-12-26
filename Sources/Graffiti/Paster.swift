@@ -69,7 +69,7 @@ enum Paster {
         guard d.bool(forKey: "pastingAllowed"), updated || d.bool(forKey: "pastingLost") else { return }
         d.set(true, forKey: "pastingLost")
         let choice = Dialog.show("Allow pasting again",
-            "This update changed Graffiti's signature, and your Mac treats a new signature as a new app, so pasting needs allowing again.\n\nIn Accessibility, switch Graffiti off and back on. If it isn't in the list, click + and add it from Applications.",
+            "This update changed Graffiti's signature, and your Mac treats a new signature as a new app, so pasting needs allowing again.\n\nIn the Accessibility list, select Graffiti and press − to remove it. Then press + and add it again from Applications. Switching it off and on isn't enough.",
             buttons: ["Open Accessibility Settings", "Later"])
         guard choice == 0 else { return }
         NSWorkspace.shared.open(settingsURL)
