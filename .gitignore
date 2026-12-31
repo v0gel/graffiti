@@ -3,6 +3,7 @@
 dist/
 .wrangler/
 .claude/
+preference-state.md
 CLAUDE.local.md
 developer_only/
 exchange
